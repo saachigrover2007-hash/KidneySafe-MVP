@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KidneySafe MVP</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f5f5f5; margin: 0; padding: 20px; }
+    header { text-align: center; padding: 20px; background: #3A7BD5; color: white; }
+    h1 { margin: 0; }
+    .container { max-width: 500px; margin: 20px auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+    label { display: block; margin-top: 10px; }
+    input, select { width: 100%; padding: 8px; margin-top: 5px; border: 1px solid #ccc; border-radius: 4px; }
+    button { margin-top: 15px; padding: 10px; width: 100%; background: #3A7BD5; color: white; border: none; border-radius: 4px; cursor: pointer; }
+    button:hover { background: #2c5ea8; }
+    .result { margin-top: 20px; padding: 15px; background: #eef; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>KidneySafe MVP</h1>
+    <p>Hydration Tracker for Supplement-Using Athletes</p>
+  </header>
+  <div class="container">
+    <h2>Profile Setup</h2>
+    <label for="weight">Weight (kg)</label>
+    <input type="number" id="weight" />
+
+    <label for="workout">Workout Intensity</label>
+    <select id="workout">
+      <option value="light">Light</option>
+      <option value="moderate">Moderate</option>
+      <option value="intense">Intense</option>
+    </select>
+
+    <label for="supplement">Supplement</label>
+    <select id="supplement">
+      <option value="none">None</option>
+      <option value="whey">Whey</option>
+      <option value="creatine">Creatine</option>
+      <option value="bcaa">BCAA</option>
+    </select>
+
+    <button onclick="calculateHydration()">Calculate Hydration Target</button>
+
+    <div class="result" id="result"></div>
+  </div>
+
+  <script>
+    function calculateHydration() {
+      const weight = parseFloat(document.getElementById('weight').value);
+      const workout = document.getElementById('workout').value;
+      const supplement = document.getElementById('supplement').value;
+
+      if (isNaN(weight) || weight <= 0) {
+        alert("Please enter a valid weight.");
+        return;
+      }
+
+      // Baseline hydration
+      let hydration = 0.033 * weight;
+
+      // Workout adjustments
+      if (workout === "light") hydration += 0.25;
+      if (workout === "moderate") hydration += 0.5;
+      if (workout === "intense") hydration += 1.0;
+
+      // Supplement adjustments
+      let risk = 0;
+      if (supplement === "whey") { hydration += 0.5; risk += 1; }
+      if (supplement === "creatine") { hydration += 1.25; risk += 3; }
+      if (supplement === "bcaa") { hydration += 0.5; risk += 1.5; }
+
+      // Risk band
+      let riskBand = "Low";
+      if (risk > 2 && risk <= 4.5) riskBand = "Moderate";
+      else if (risk > 4.5 && risk <= 7) riskBand = "High";
+      else if (risk > 7) riskBand = "Very High";
+
+      document.getElementById('result').innerHTML = `
+        <strong>Daily Hydration Target:</strong> ${hydration.toFixed(2)} L<br/>
+        <strong>Risk Band:</strong> ${riskBand}
+      `;
+    }
+  </script>
+</body>
+</html>
